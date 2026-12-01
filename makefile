@@ -1,125 +1,50 @@
-##################################################################
-#                                                                #
-#.#####...#####...##..##..##..##...####...##......######...####..#
-#.##..##..##..##...####...###.##..##......##......##......##.....#
-#.#####...#####.....##....##.###..##.###..##......####.....####..#
-#.##......##..##....##....##..##..##..##..##......##..........##.#
-#.##......##..##....##....##..##...####...######..######...####..#
-#................................................................#
-#                                                                #
-# PlanetaRY spanGLES                                             #
-#                                                                #
-##################################################################
-# License http://github.com/seap-udea/pryngles-public            #
-##################################################################
+.DEFAULT_GOAL := help
+.PHONY: help test test-regression docs docs-clean lock lock-check lock-upgrade _require-uv
 
-.PHONY: release show docs docs-clean
-
-# Prefer local venv python if present
+# Python selection: PYTHON=... on the command line wins; otherwise use the
+# already-active conda/venv environment; otherwise a local .venv; otherwise python3.
+ifneq ($(or $(CONDA_PREFIX),$(VIRTUAL_ENV)),)
 PYTHON ?= python3
-ifeq ($(wildcard .venv/bin/python),.venv/bin/python)
-PYTHON := .venv/bin/python
+else ifneq ($(wildcard .venv/bin/python),)
+PYTHON ?= .venv/bin/python
+else
+PYTHON ?= python3
 endif
 
-##################################################################
-#BASIC RULES
-##################################################################
-clean:cleancrap
+UV ?= uv
 
-cleanall:cleancrap cleanout cleandist
+help: ## Show this help
+	@echo "Usage: make <target> [PYTHON=/path/to/python]"
+	@echo "Python in use: $(PYTHON)"
+	@echo
+	@grep -E '^[a-zA-Z_-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-16s %s\n", $$1, $$2}'
 
-#=========================
-#Clean
-#=========================
-cleancrap:
-	@echo "Cleaning crap..."
-	@-find . -name "*~" -delete
-	@-find . -name "#*#" -delete
-	@-find . -name "#*" -delete
-	@-find . -name ".#*" -delete
-	@-find . -name ".#*#" -delete
-	@-find . -name ".DS_Store" -delete
-	@-find . -name "Icon*" -delete
-	@-find . -name "*.egg-info*" -type d | xargs rm -fr
+test: ## Run the test suite
+	$(PYTHON) -m pytest
 
-cleanout:
-	@echo "Cleaning all compiled objects..."
-	@-find . -name "*.o" -delete
-	@-find . -name "*.opp" -delete
-	@-find . -name "*.gcno" -delete
-	@-find . -name "*.gcda" -delete
-	@-find . -name "*.gcov" -delete
-	@-find . -name "*.info" -delete
-	@-find . -name "*.out" -delete
-	@-find . -name "*.tout" -delete
-	@-find . -name "*.so" -delete
-	@-find . -name '__pycache__' -type d | xargs rm -fr
-	@-find . -name '.ipynb_checkpoints' -type d | xargs rm -fr
+test-regression: ## Run the regression tests
+	$(PYTHON) -m pytest --regression
 
-cleandist:
-	@-rm -rf dist/
-	@-rm -rf build/
+# Needs docs dependencies installed first: pip install --group docs -e .
+docs: ## Build the HTML docs into docs/_build
+	rm -rf docs/_build
+	$(PYTHON) -m sphinx.cmd.build -M html docs docs/_build
 
-##################################################################
-#TEST
-##################################################################
-test:
-	@$(PYTHON) -m pytest
+docs-clean: ## Remove built docs
+	rm -rf docs/_build
 
-test-regression:
-	@$(PYTHON) -m pytest --regression
+# The targets below need uv. They only read/write uv.lock; they do not create
+# or modify any environment. CI checks the lock with `uv sync --locked`, so run
+# `make lock` after editing dependencies in pyproject.toml. Different uv
+# versions can produce slightly different lockfiles (see CI for the version used).
+lock: _require-uv ## Update uv.lock to match pyproject.toml (keeps existing pins)
+	$(UV) lock
 
-##################################################################
-#GIT
-##################################################################
-commit:
-	@echo "Commiting..."
-	@-git commit -am "Commit"
-	@-git push
+lock-check: _require-uv ## Check uv.lock is up to date with pyproject.toml (what CI checks)
+	$(UV) lock --check
 
-pull:
-	@echo "Pulling new files..."
-	@-git pull
+lock-upgrade: _require-uv ## Upgrade ALL dependencies in uv.lock to the newest allowed versions
+	$(UV) lock --upgrade
 
-##################################################################
-#PACKAGE RULES
-##################################################################
-# Example:
-#   make release RELMODE=release VERSION=1.0.0
-#   make release RELMODE=test VERSION=1.0.0
-RELMODE ?= release
-VERSION ?=
-
-show:
-	@python3 -c "import re, pathlib; t=pathlib.Path('setup.py').read_text(encoding='utf-8'); print('setup.py:', re.search(r\"^\\s*version\\s*=\\s*['\\\"]([^'\\\"]+)['\\\"]\", t, re.M).group(1))"
-	@python3 -c "from pryngles.version import version; print('package :', version)"
-
-release:
-	@echo "Releasing a new version..."
-	@bash bin/release.sh $(RELMODE) $(VERSION)
-
-pipinstall:
-	@$(PIP) install -e .
-
-import:
-	@python3 -c "from pryngles import *;print(version)"
-
-##################################################################
-#REQUIREMENTS
-##################################################################
-requirements:
-	@python3 bin/generate_requirements.py
-	@python3 -m pip install -r requirements.txt
-
-##################################################################
-# DOCS
-##################################################################
-docs:
-	@$(PYTHON) -m pip install -U pip
-	@$(PYTHON) -m pip install -e .
-	@$(PYTHON) -m pip install -r docs/requirements.txt
-	@rm -rf docs/_build
-	@$(PYTHON) -m sphinx.cmd.build -M html docs docs/_build
-
-docs-clean:
-	@rm -rf docs/_build
+_require-uv:
+	@command -v $(UV) >/dev/null 2>&1 || { echo "error: '$(UV)' not found; this target needs uv (https://docs.astral.sh/uv/)" >&2; exit 1; }
