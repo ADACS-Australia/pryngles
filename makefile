@@ -19,6 +19,23 @@ help: ## Show this help
 	@echo
 	@grep -E '^[a-zA-Z_-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-16s %s\n", $$1, $$2}'
 
+# Install into the detected environment (editable, with dev and docs dependencies):
+#   active conda/venv (or explicit PYTHON=...) -> pip install into it
+#   else uv, if available                      -> uv sync (creates/uses .venv)
+#   else                                       -> create .venv and pip install
+# pip needs to be >= 25.1 for --group.
+.PHONY: install
+install: ## Install the package into the detected environment (see makefile comments)
+ifneq ($(or $(CONDA_PREFIX),$(VIRTUAL_ENV),$(filter command line environment,$(origin PYTHON))),)
+	$(PYTHON) -m pip install --group dev --group docs -e . || { echo "hint: pip --group needs pip>=25.1 (python -m pip install -U pip)" >&2; exit 1; }
+else ifneq ($(shell command -v $(UV) 2>/dev/null),)
+	$(UV) sync --locked --group docs
+else
+	test -x .venv/bin/python || python3 -m venv .venv
+	.venv/bin/python -m pip install -U pip
+	.venv/bin/python -m pip install --group dev --group docs -e .
+endif
+
 test: ## Run the test suite
 	$(PYTHON) -m pytest
 
