@@ -17,15 +17,15 @@ help: ## Show this help
 	@echo "Usage: make <target> [PYTHON=/path/to/python]"
 	@echo "Python in use: $(PYTHON)"
 	@echo
-	@grep -E '^[a-zA-Z_-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-16s %s\n", $$1, $$2}'
+	@awk -F':.*## ' '/^[a-zA-Z_-]+:.*## /{printf "  %-16s %s\n", $$1, $$2} /^## /{sub(/^## ?/, ""); printf "  %-16s %s\n", "", $$0}' $(MAKEFILE_LIST)
 
-# Install into the detected environment (editable, with dev and docs dependencies):
-#   active conda/venv (or explicit PYTHON=...) -> pip install into it
-#   else uv, if available                      -> uv sync (creates/uses .venv)
-#   else                                       -> create .venv and pip install
-# pip needs to be >= 25.1 for --group.
+# Lines starting with "## " directly under a target are shown by `make help`.
 .PHONY: install
-install: ## Install the package into the detected environment (see makefile comments)
+install: ## Install the package (editable, with dev+docs deps) into the detected environment
+##   - active conda/venv, or explicit PYTHON=...: pip install into it
+##   - else uv sync, if uv is available
+##   - else create .venv and pip install
+##   (pip needs to be >= 25.1 for --group)
 ifneq ($(or $(CONDA_PREFIX),$(VIRTUAL_ENV),$(filter command line environment,$(origin PYTHON))),)
 	$(PYTHON) -m pip install --group dev --group docs -e . || { echo "hint: pip --group needs pip>=25.1 (python -m pip install -U pip)" >&2; exit 1; }
 else ifneq ($(shell command -v $(UV) 2>/dev/null),)
