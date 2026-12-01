@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := help
-.PHONY: help test test-regression docs docs-clean lock lock-check lock-upgrade _require-uv
+.PHONY: help test test-regression docs docs-autobuild docs-clean lock lock-check lock-upgrade _require-uv
 
 # Python selection: PYTHON=... on the command line wins; otherwise use the
 # already-active conda/venv environment; otherwise a local .venv; otherwise python3.
@@ -25,10 +25,13 @@ test: ## Run the test suite
 test-regression: ## Run the regression tests
 	$(PYTHON) -m pytest --regression
 
-# Needs docs dependencies installed first: pip install --group docs -e .
+# docs and docs-autobuild need docs dependencies installed first: pip install --group docs -e .
 docs: ## Build the HTML docs into docs/_build
 	rm -rf docs/_build
 	$(PYTHON) -m sphinx.cmd.build -M html docs docs/_build
+
+docs-autobuild: ## Serve docs locally with auto-rebuild on changes (http://127.0.0.1:8000)
+	$(PYTHON) -m sphinx_autobuild docs docs/_build/html --watch src
 
 docs-clean: ## Remove built docs
 	rm -rf docs/_build

@@ -55,6 +55,7 @@ dev = [
 ]
 docs = [
     "sphinx",
+    "sphinx-autobuild",
     "sphinx-mdinclude",
     "pydata-sphinx-theme",
 ]
