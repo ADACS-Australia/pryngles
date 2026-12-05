@@ -683,11 +683,12 @@ class System(PrynglesCommon):
         """
         Generate :any:`spangler.Spangler` instances for all bodies and join them.
 
+        The joined :any:`spangler.Spangler` object is stored in ``self.sg``. It is used to sample and
+        discretize the surface of all bodies defined in the system in order to compute
+        light-matter interactions.
+
         Attributes
         ------------
-        sg : :any:`spangler.Spangler`
-            It contains the :data:`~ spangler.Spangler` object in wich we sample and discretize
-            the surface of all bodies defined in system in order to compute light-matter interactions
         data : `pd.DataFrame`
             Contains :any:`consts.SPANGLER_COLUMNS` and sets the  default observer/light states.
 
@@ -1161,12 +1162,12 @@ class System(PrynglesCommon):
             The computed stellar flux drop, stored in the Spangles Data object
             (``self.data.transit_flux``).
 
-        See Also
-        ------------
+        References
+        ----------
         - The computation follows limb-darkening laws, as described in:
-        `<https://pages.jh.edu/~dsing3/David_Sing/Limb_Darkening.html>`_.
+          `<https://pages.jh.edu/~dsing3/David_Sing/Limb_Darkening.html>`_.
         - Limb-darkening coefficients are sourced from:
-        `<https://pages.jh.edu/~dsing3/LDfiles/LDCs.CoRot.Table1.txt>`_.
+          `<https://pages.jh.edu/~dsing3/LDfiles/LDCs.CoRot.Table1.txt>`_.
 
         Note
         ----------
@@ -1181,9 +1182,11 @@ class System(PrynglesCommon):
         - :math:`F/F_0` is the normalized stellar flux drop.
         - :math:`a_{s_i}` is the area of the spangle.
         - :math:`Z_i` is the angle between the observer's line of sight and the surface normal.
-        - :math:`\\beta_i(Z_i)` is the attenuation factor for the spangle at angle :math:`Z_i` **[1]**
-        .. math::
-            \\beta_i(Z_i) = 1 - \\frac{\\tau}{2\\cos Z_i}e^{-\\frac{\\tau}{\\cos Z_i}}
+        - :math:`\\beta_i(Z_i)` is the attenuation factor for the spangle at angle :math:`Z_i` **[1]**:
+
+          .. math::
+              \\beta_i(Z_i) = 1 - \\frac{\\tau}{2\\cos Z_i}e^{-\\frac{\\tau}{\\cos Z_i}}
+
         - :math:`I(\\mu)/I_0` is the intensity of the light at projected distance over stellar disk
           (see :any:`science.limb_darkening` for details).
 
@@ -1350,12 +1353,12 @@ class System(PrynglesCommon):
         -----
         - Only bodies of kind ``Planet`` and ``Ring`` are included in the polarization computation.
         - For planets with rings, attenuation factors are applied depending on whether the
-        planet is shadowed, hidden by the ring, or indirectly illuminated.
+          planet is shadowed, hidden by the ring, or indirectly illuminated.
         - Ring polarization accounts for whether the illuminated and visible sides correspond
-        to forward or backward scattering.
-        - The final degree of polarization is computed from the integrated Stokes parameters as:
+          to forward or backward scattering.
+        - The final degree of polarization is computed from the integrated Stokes parameters as::
 
-            P = sqrt(Q**2 + U**2) / F
+              P = sqrt(Q**2 + U**2) / F
 
         - This method does not return a value; it updates internal data structures in place.
 

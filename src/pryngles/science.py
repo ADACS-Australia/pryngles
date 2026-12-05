@@ -289,7 +289,7 @@ def limb_darkening(rho, cs=None, N=None):
 
     Warnings
     -------------
-    This method will replace :any:`legacy.Util.limbDarkening` for versions > 0.10.x
+    This method will replace ``legacy.Util.limbDarkening`` for versions > 0.10.x
 
     Raises
     ------------------
