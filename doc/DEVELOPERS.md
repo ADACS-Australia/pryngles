@@ -499,7 +499,7 @@ Tasks:
 
    - `python3 -c "from pryngles.version import version; print(version)"`
 
-2. Set the version `x.y.z.w` in `src/pryngles/version.py`, then build and upload to TestPyPI:
+2. Set the version `x.y.z.w` in `src/pryngles/version.py`, commit it, then build and upload to TestPyPI:
 
    ```
    make release-test
@@ -542,7 +542,7 @@ Tasks:
 
    - `python3 -c "from pryngles.version import version; print(version)"`
 
-2. Set the version `x.y.z` in `src/pryngles/version.py`, then build and upload to PyPI:
+2. Set the version `x.y.z` in `src/pryngles/version.py`, commit it, then build and upload to PyPI:
 
    ```
    make release
@@ -673,13 +673,14 @@ Release a new version
 ---------------------
 
 To release a new version of the package to the PyPI repo, set the new version
-`x.y.z` in `src/pryngles/version.py` and then:
+`x.y.z` in `src/pryngles/version.py`, commit the change and then:
 
 ```
 make release
 ```
 
-This removes any old `dist/` and `build/`, builds the sdist and wheel into
+It refuses to run if tracked files have uncommitted changes.  Otherwise it
+removes any old `dist/` and `build/`, builds the sdist and wheel into
 `dist/` and uploads them.  `make build` only builds them (without uv it
 also runs `twine check`).
 
@@ -697,7 +698,7 @@ Release a test version
 ----------------------
 
 Test versions are uploaded to TestPyPI.  Set the version `x.y.z.w` in
-`src/pryngles/version.py` and then:
+`src/pryngles/version.py`, commit the change and then:
 
 ```
 make release-test

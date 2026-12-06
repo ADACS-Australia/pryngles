@@ -73,7 +73,7 @@ _require-uv:
 # With uv available we use uv build / uv publish; otherwise python -m build and
 # twine, which must be installed (python -m pip install build twine).
 HAVE_UV := $(shell command -v $(UV) 2>/dev/null)
-.PHONY: build release release-test _require-build-tools
+.PHONY: build release release-test _require-build-tools _require-clean-tree
 
 build: ## Build the sdist and wheel into dist/ (old dist/ and build/ are removed first)
 ifndef HAVE_UV
@@ -87,9 +87,10 @@ else
 	$(PYTHON) -m twine check dist/*
 endif
 
-release: build ## Build and upload to PyPI (uv publish if uv is available, else twine)
+release: _require-clean-tree build ## Build and upload to PyPI (uv publish if uv is available, else twine)
 ##   - uv: set UV_PUBLISH_TOKEN to a PyPI API token
 ##   - twine: prompts for credentials, or reads ~/.pypirc
+##   - refuses to run if tracked files have uncommitted changes
 	@echo "Uploading $$(grep '^version' src/pryngles/version.py) to PyPI"
 ifdef HAVE_UV
 	$(UV) publish
@@ -97,7 +98,7 @@ else
 	$(PYTHON) -m twine upload dist/*
 endif
 
-release-test: build ## Build and upload to TestPyPI (same credentials rules as release)
+release-test: _require-clean-tree build ## Build and upload to TestPyPI (same rules as release)
 	@echo "Uploading $$(grep '^version' src/pryngles/version.py) to TestPyPI"
 ifdef HAVE_UV
 	$(UV) publish --publish-url https://test.pypi.org/legacy/
@@ -107,3 +108,6 @@ endif
 
 _require-build-tools:
 	@for p in build twine; do $(PYTHON) -m pip show -q $$p >/dev/null 2>&1 || { echo "error: '$$p' is not installed for $(PYTHON); run: $(PYTHON) -m pip install build twine" >&2; exit 1; }; done
+
+_require-clean-tree:
+	@git diff --quiet && git diff --cached --quiet || { echo "error: working tree is not clean (or not a git repository); commit or stash your changes before releasing" >&2; exit 1; }
