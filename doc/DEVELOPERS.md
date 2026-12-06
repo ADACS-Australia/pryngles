@@ -551,6 +551,14 @@ Tasks:
 
    For version numbers see below.
 
+   Then tag the released commit and push the tag (`make release` refuses to run
+   with uncommitted changes, so `HEAD` is the commit that was built):
+
+   ```
+   git tag -a vx.y.z -m "Version x.y.z"
+   git push <remote> vx.y.z
+   ```
+
 3. Change to the test virtual environment:
 
    ```
@@ -693,6 +701,18 @@ for credentials (use an API token, user name `__token__`) or reads
 ```
 python -c "from pryngles.version import version; print(version)"
 ```
+
+Then tag the released commit and push the tag, where `<remote>` is the remote of
+the main repository.  `make release` refuses to run with uncommitted changes,
+so `HEAD` is the commit that was built:
+
+```
+git tag -a vx.y.z -m "Version x.y.z"
+git push <remote> vx.y.z
+```
+
+The tag is what ties a release on PyPI to the code it was built from, and a
+GitHub release can be created from it.
 
 Release a test version
 ----------------------
