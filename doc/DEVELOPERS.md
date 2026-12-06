@@ -498,12 +498,11 @@ Tasks:
 1. Check the current version:
 
    - `python3 -c "from pryngles.version import version; print(version)"`
-   - `python3 -c "import re, pathlib; t=pathlib.Path('setup.py').read_text(encoding='utf-8'); print(re.search(r\"^\\s*version\\s*=\\s*['\\\"]([^'\\\"]+)['\\\"]\", t, re.M).group(1))"`
 
-2. Execute
+2. Set the version `x.y.z.w` in `src/pryngles/version.py`, then build and upload to TestPyPI:
 
    ```
-   make release RELMODE=test VERSION=x.y.z.w
+   make release-test
    ```
    user: seap-udea, pass: Fmunu;mu=0
  
@@ -542,12 +541,11 @@ Tasks:
 1. Check the current version:
 
    - `python3 -c "from pryngles.version import version; print(version)"`
-   - `python3 -c "import re, pathlib; t=pathlib.Path('setup.py').read_text(encoding='utf-8'); print(re.search(r\"^\\s*version\\s*=\\s*['\\\"]([^'\\\"]+)['\\\"]\", t, re.M).group(1))"`
 
-2. Execute
+2. Set the version `x.y.z` in `src/pryngles/version.py`, then build and upload to PyPI:
 
    ```
-   make release RELMODE=release VERSION=x.y.z
+   make release
    ```
    user: jorge.zuluaga, pass: Fmunu;mu=0
 
@@ -585,7 +583,8 @@ Tasks:
 Version management
 ------------------
 
-- Versions are stored in `setup.py` and `src/pryngles/version.py` (they must match).
+- The version is defined in one place, `src/pryngles/version.py`.  `pyproject.toml` reads
+  it from there, so there is nothing else to keep in sync.
 
 - Version 0: first release and design.  Example: 0.2.1
 
@@ -628,30 +627,83 @@ To install pryngles from the local directory:
 python -m pip install -e .
 ```
 
+To also install the development and docs dependencies into the detected
+environment (an active conda/venv, otherwise `uv sync` if uv is available,
+otherwise a new `.venv`) use `make install`.  Run `make help` to list all
+the available tasks.
+
+
+Dependencies
+------------
+
+Dependencies are declared in `pyproject.toml`: `dependencies` for the
+package itself and the `dev` and `docs` groups under `[dependency-groups]`
+for development.  They can be installed with `make install` or, with
+pip 25.1 or newer, `python -m pip install --group dev --group docs -e .`.
+
+`uv.lock` pins the exact versions used by uv and by CI.  pip does not use
+it, so pip users get the newest versions allowed by `pyproject.toml`.
+
+To change a dependency:
+
+1. Edit `pyproject.toml`.
+
+2. Update the lock file (this is the only step that needs uv):
+
+   ```
+   make lock
+   ```
+
+3. Commit `pyproject.toml` and `uv.lock` together.
+
+CI installs with `uv sync --locked`, which fails if `uv.lock` does not match
+`pyproject.toml`.  The same check can be run locally with `make lock-check`.
+
+`make lock` keeps the versions already pinned.  `make lock-upgrade` moves
+everything to the newest versions allowed by `pyproject.toml`; run the tests
+afterwards.  Different uv versions can produce slightly different lock files,
+so unrelated changes in `uv.lock` diffs are usually harmless.
+
+`pandas` is currently capped at `<3.1`.  From pandas 3.1,
+`df.loc[:, (bodies, effect)]` in `System.compute_lightcurve` drops the
+`effect` column level.  Remove the cap once that is fixed.
+
 
 Release a new version
 ---------------------
 
-To release a new version of the package to the PyPI repo use:
+To release a new version of the package to the PyPI repo, set the new version
+`x.y.z` in `src/pryngles/version.py` and then:
 
 ```
-make release RELMODE=release VERSION=x.y.z
+make release
 ```
 
-where `x.y.z` is the new version.  The latest version can be obtained with:
+This removes any old `dist/` and `build/`, builds the sdist and wheel into
+`dist/` and uploads them.  `make build` only builds them (without uv it
+also runs `twine check`).
+
+If uv is available it uses `uv build` and `uv publish`; set `UV_PUBLISH_TOKEN`
+to a PyPI API token first.  Otherwise it uses `python -m build` and `twine`,
+which have to be installed (`python -m pip install build twine`); twine asks
+for credentials (use an API token, user name `__token__`) or reads
+`~/.pypirc`.  The version currently in the source can be obtained with:
 
 ```
-make version
+python -c "from pryngles.version import version; print(version)"
 ```
 
 Release a test version
 ----------------------
 
-To release a test version use:
+Test versions are uploaded to TestPyPI.  Set the version `x.y.z.w` in
+`src/pryngles/version.py` and then:
 
 ```
-make release RELMODE=test VERSION=x.y.z.w
+make release-test
 ```
+
+It works like `make release` (same tools and credentials), but uploads to TestPyPI.
 
 Create a virtual environment to test Pryngles
 ---------------------------------------------

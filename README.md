@@ -140,6 +140,9 @@ In case you want to contribute to our package, please use an editable installing
 $ cd pryngles
 $ pip install -e .
 ```
+
+Common development tasks (installing, tests, docs) are available through `make`: run `make help` to list them. See also `doc/DEVELOPERS.md`.
+
 ### In GoogleColab:
 
 If you are used to `GoogleColab` environment, you may also install `pryngles` by executing:

@@ -45,7 +45,7 @@ test-regression: ## Run the regression tests
 # docs and docs-autobuild need docs dependencies installed first: pip install --group docs -e .
 docs: ## Build the HTML docs into docs/_build
 	rm -rf docs/_build
-	$(PYTHON) -m sphinx.cmd.build -M html docs docs/_build
+	$(PYTHON) -m sphinx.cmd.build -M html docs docs/_build -W --keep-going
 
 docs-autobuild: ## Serve docs locally with auto-rebuild on changes (http://127.0.0.1:8000)
 	$(PYTHON) -m sphinx_autobuild docs docs/_build/html --watch src
@@ -68,3 +68,42 @@ lock-upgrade: _require-uv ## Upgrade ALL dependencies in uv.lock to the newest a
 
 _require-uv:
 	@command -v $(UV) >/dev/null 2>&1 || { echo "error: '$(UV)' not found; this target needs uv (https://docs.astral.sh/uv/)" >&2; exit 1; }
+
+# Releasing. The version is read from src/pryngles/version.py.
+# With uv available we use uv build / uv publish; otherwise python -m build and
+# twine, which must be installed (python -m pip install build twine).
+HAVE_UV := $(shell command -v $(UV) 2>/dev/null)
+.PHONY: build release release-test _require-build-tools
+
+build: ## Build the sdist and wheel into dist/ (old dist/ and build/ are removed first)
+ifndef HAVE_UV
+build: _require-build-tools
+endif
+	rm -rf dist build
+ifdef HAVE_UV
+	$(UV) build
+else
+	$(PYTHON) -m build
+	$(PYTHON) -m twine check dist/*
+endif
+
+release: build ## Build and upload to PyPI (uv publish if uv is available, else twine)
+##   - uv: set UV_PUBLISH_TOKEN to a PyPI API token
+##   - twine: prompts for credentials, or reads ~/.pypirc
+	@echo "Uploading $$(grep '^version' src/pryngles/version.py) to PyPI"
+ifdef HAVE_UV
+	$(UV) publish
+else
+	$(PYTHON) -m twine upload dist/*
+endif
+
+release-test: build ## Build and upload to TestPyPI (same credentials rules as release)
+	@echo "Uploading $$(grep '^version' src/pryngles/version.py) to TestPyPI"
+ifdef HAVE_UV
+	$(UV) publish --publish-url https://test.pypi.org/legacy/
+else
+	$(PYTHON) -m twine upload --repository testpypi dist/*
+endif
+
+_require-build-tools:
+	@for p in build twine; do $(PYTHON) -m pip show -q $$p >/dev/null 2>&1 || { echo "error: '$$p' is not installed for $(PYTHON); run: $(PYTHON) -m pip install build twine" >&2; exit 1; }; done
