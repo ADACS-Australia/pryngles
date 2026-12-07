@@ -22,12 +22,17 @@ help: ## Show this help
 # Lines starting with "## " directly under a target are shown by `make help`.
 .PHONY: install
 install: ## Install the package (editable, with dev+docs deps) into the detected environment
-##   - active conda/venv, or explicit PYTHON=...: pip install into it
+##   - active conda/venv, or explicit PYTHON=...: pip install into it (uv pip if it has no pip)
 ##   - else uv sync, if uv is available
 ##   - else create .venv and pip install
 ##   (pip needs to be >= 25.1 for --group)
 ifneq ($(or $(CONDA_PREFIX),$(VIRTUAL_ENV),$(filter command line environment,$(origin PYTHON))),)
-	$(PYTHON) -m pip install --group dev --group docs -e . || { echo "hint: pip --group needs pip>=25.1 (python -m pip install -U pip)" >&2; exit 1; }
+	@if $(PYTHON) -m pip --version >/dev/null 2>&1; then \
+		$(PYTHON) -m pip install --group dev --group docs -e . || { echo "hint: pip --group needs pip>=25.1 (python -m pip install -U pip)" >&2; exit 1; }; \
+	else \
+		echo "$(PYTHON) has no pip (uv-created venv?), using uv pip"; \
+		$(UV) pip install --python $(PYTHON) --group dev --group docs -e . || { echo "error: $(PYTHON) has no pip and uv failed or is not installed" >&2; exit 1; }; \
+	fi
 else ifneq ($(shell command -v $(UV) 2>/dev/null),)
 	$(UV) sync --locked --group docs
 else

@@ -132,14 +132,12 @@ Here it is a description on how to add an extension to the package.
    }      
    ```
 
-2. Add the extension to the `setup.py`:
+2. Add the extension to `[tool.setuptools]` in `pyproject.toml`:
 
-   ```python
-    ext_modules=[
-        setuptools.Extension(name="pryngles.cpixx",
-                  sources=["src/pryngles/cpixx/cpixx.c",
-                           ]),
-    ],
+   ```toml
+   ext-modules = [
+       {name = "pryngles.cpixx", sources = ["src/pryngles/cpixx/cpixx.c"] }
+   ]
    ```
 
 3. Install:
@@ -453,19 +451,13 @@ Tasks:
 	unittest.main(argv=['first-arg-is-ignored'],exit=False)
    ```
 
-5. Convert module notebooks to source code:
+5. Test the module:
 
    ```
-   make convert
+   python -m pytest tests/test_<module>.py
    ```
 
-6. Test the module:
-
-   ```
-   make test MOD=<module>
-   ```
-
-7. Test the whole package:
+6. Test the whole package:
    
    ```
    make test
@@ -475,19 +467,13 @@ Tasks:
 
 1. Change the corresponding module notebook `dev/pryngles-<module>.ipynb`.
 
-2. Convert module notebooks to source code:
+2. Test the module:
 
    ```
-   make convert
+   python -m pytest tests/test_<module>.py
    ```
 
-3. Test the module:
-
-   ```
-   make test MOD=<module>
-   ```
-
-4. Test the whole package:
+3. Test the whole package:
    
    ```
    make test
@@ -581,12 +567,6 @@ Tasks:
    - `examples/pryngles-tutorial-quickstart.ipynb`
    - `papers/bright-side/pryngles-paper-figures.ipynb`
 
-
-7. Update public repository:
-
-   ```
-   make public
-   ```
 
 Version management
 ------------------
