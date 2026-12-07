@@ -1,3 +1,4 @@
+<!-- docs/ includes parts of this file by line number (docs/index.rst, docs/include/getting_started/installation.rst, docs/include/tutorials/polarization.rst). If you add or remove lines, update their start-line/end-line. -->
 # Pryngles
 
 ## PlanetaRY spaNGLES
