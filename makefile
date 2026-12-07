@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := help
-.PHONY: help test test-regression docs docs-autobuild docs-clean lock lock-check lock-upgrade _require-uv
+.PHONY: help test test-regression docs docs-autobuild docs-clean clean lock lock-check lock-upgrade _require-uv
 
 # Python selection: PYTHON=... on the command line wins; otherwise use the
 # already-active conda/venv environment; otherwise a local .venv; otherwise python3.
@@ -57,6 +57,10 @@ docs-autobuild: ## Serve docs locally with auto-rebuild on changes (http://127.0
 
 docs-clean: ## Remove built docs
 	rm -rf docs/_build
+
+clean: docs-clean ## Remove build artifacts, the compiled extension and caches (keeps .venv)
+	rm -rf build dist src/*.egg-info src/pryngles/*.so .pytest_cache .ruff_cache .coverage
+	find src tests -name __pycache__ -prune -exec rm -rf {} +
 
 # The targets below need uv. They only read/write uv.lock; they do not create
 # or modify any environment. CI checks the lock with `uv sync --locked`, so run
