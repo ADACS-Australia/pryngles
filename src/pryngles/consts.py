@@ -785,9 +785,9 @@ SPANGLER_VECTORS = [
     "n_luz_z",
 ]
 
-# Grouped names of the 3-vector columns (base name -> its three float components).
-# Provides a shorthand to refer to a whole vector by a single name, e.g.
-#   df[SPANGLER_VEC_GROUPS["center_ecl"]]  ->  (N,3) sub-DataFrame
+#: Grouped names of the 3-vector columns (base name -> its three float components).
+#: Provides a shorthand to refer to a whole vector by a single name, e.g.
+#: ``df[SPANGLER_VEC_GROUPS["center_ecl"]]`` -> (N,3) sub-DataFrame
 SPANGLER_VEC_GROUPS = {
     "center_equ": ["center_equ_x", "center_equ_y", "center_equ_z"],
     "center_ecl": ["center_ecl_x", "center_ecl_y", "center_ecl_z"],
@@ -809,11 +809,25 @@ SPANGLER_VEC_GROUPS = {
 }
 
 
-# Custom DataFrame accessor providing ergonomic shorthand for vector groups.
-# Usage:  df.vectors.center_ecl  ->  (N,3) sub-DataFrame
-#        df.vectors.center_ecl.to_numpy()  ->  (N,3) ndarray
 @pd.api.extensions.register_dataframe_accessor("vectors")
 class SpanglerVectorAccessor:
+    """
+    DataFrame accessor (``df.vectors``) to get a whole vector of spangler columns by name.
+
+    Each attribute is a group of :data:`SPANGLER_VEC_GROUPS` and returns the three
+    columns of that vector as a (N, 3) DataFrame.
+
+    Examples
+    --------
+    >>> sys.data.vectors.center_ecl  # (N, 3) DataFrame
+    >>> sys.data.vectors.center_ecl.to_numpy()  # (N, 3) ndarray
+
+    Raises
+    ------
+    AttributeError
+        If the name is not a group of :data:`SPANGLER_VEC_GROUPS`.
+    """
+
     def __init__(self, pandas_obj):
         self._obj = pandas_obj
 

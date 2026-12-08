@@ -280,6 +280,12 @@ In order to characterize the radiation-matter interaction on each discrete unit 
    "transit_flux","float","Flux blocked from the star during transit","Normalized Flux units"
    "thermal_flux","float","Thermal Emission Flux from the spangle towards the observer","Normalized Flux units"
 
+.. autodata:: pryngles.consts.SPANGLER_VEC_GROUPS
+   :no-value:
+
+.. autoclass:: pryngles.consts.SpanglerVectorAccessor
+
+
 Body Constants
 ^^^^^^^^^^^^^^^^^^^^
 
