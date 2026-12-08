@@ -45,8 +45,6 @@ __all__ = [
     "Verbose",
     "PrynglesCommon",
     "Consts",
-    "ExtensionUtil",
-    "FourierCoefficients",
     "StokesScatterer",
     "Const",
     "CanonicalUnits",
