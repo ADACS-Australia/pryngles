@@ -132,7 +132,7 @@ class System(PrynglesCommon):
 
         # Attributes by default
 
-        # For Polarization purposes
+        # Scatterer extension: only "cpixx" (StokesScatterer, numba) is used here
         self.extension = "cpixx"
 
         # List of bodies in the system
