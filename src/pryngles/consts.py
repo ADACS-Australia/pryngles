@@ -108,7 +108,7 @@ class Consts:
         it's module in uppercase.
 
         >>> [const for const in pr.Consts.get_all() if 'SPANGLER' in const]
-        ['SPANGLER_AREAS', 'SPANGLER_COLUMNS', 'SPANGLER_COLUMNS_DOC', 'SPANGLER_COL_COPY', 'SPANGLER_COL_INT',
+        ['SPANGLER_AREAS', 'SPANGLER_COLUMNS', 'SPANGLER_COL_COPY', 'SPANGLER_COL_INT',
         'SPANGLER_COL_LUZ', 'SPANGLER_COL_OBS', 'SPANGLER_DEBUG_FIELDS', 'SPANGLER_EPS_BORDER', 'SPANGLER_EQUIV_COL',
         'SPANGLER_KEY_ORDERING', 'SPANGLER_KEY_SUMMARY', 'SPANGLER_LENGTHS', 'SPANGLER_SOURCE_STATES',
         'SPANGLER_VECTORS', 'SPANGLER_VISIBILITY_STATES']
@@ -785,9 +785,9 @@ SPANGLER_VECTORS = [
     "n_luz_z",
 ]
 
-# Grouped names of the 3-vector columns (base name -> its three float components).
-# Provides a shorthand to refer to a whole vector by a single name, e.g.
-#   df[SPANGLER_VEC_GROUPS["center_ecl"]]  ->  (N,3) sub-DataFrame
+#: Grouped names of the 3-vector columns (base name -> its three float components).
+#: Provides a shorthand to refer to a whole vector by a single name, e.g.
+#: ``df[SPANGLER_VEC_GROUPS["center_ecl"]]`` -> (N,3) sub-DataFrame
 SPANGLER_VEC_GROUPS = {
     "center_equ": ["center_equ_x", "center_equ_y", "center_equ_z"],
     "center_ecl": ["center_ecl_x", "center_ecl_y", "center_ecl_z"],
@@ -809,11 +809,25 @@ SPANGLER_VEC_GROUPS = {
 }
 
 
-# Custom DataFrame accessor providing ergonomic shorthand for vector groups.
-# Usage:  df.vectors.center_ecl  ->  (N,3) sub-DataFrame
-#        df.vectors.center_ecl.to_numpy()  ->  (N,3) ndarray
 @pd.api.extensions.register_dataframe_accessor("vectors")
 class SpanglerVectorAccessor:
+    """
+    DataFrame accessor (``df.vectors``) to get a whole vector of spangler columns by name.
+
+    Each attribute is a group of :data:`SPANGLER_VEC_GROUPS` and returns the three
+    columns of that vector as a (N, 3) DataFrame.
+
+    Examples
+    --------
+    >>> sys.data.vectors.center_ecl  # (N, 3) DataFrame
+    >>> sys.data.vectors.center_ecl.to_numpy()  # (N, 3) ndarray
+
+    Raises
+    ------
+    AttributeError
+        If the name is not a group of :data:`SPANGLER_VEC_GROUPS`.
+    """
+
     def __init__(self, pandas_obj):
         self._obj = pandas_obj
 
@@ -864,132 +878,6 @@ SPANGLER_DEBUG_FIELDS = (
 
 # Tolerance in area of the inner border
 SPANGLER_EPS_BORDER = 0.01
-
-SPANGLER_COLUMNS_DOC = """
-#Columns of spangling
-SPANGLER_COLUMNS=OrderedDict({
-    "name":"", #Identification of the body having the spangler
-
-    #Type of spangle
-    "spangle_type":SPANGLE_SOLID_ROCK, #For a list of spangle types see the constants module.
-    "geometry":SAMPLER_GEOMETRY_CIRCLE, #Geometry of the spangle (see Sampler module constants)
-
-    #Lengh-scale
-    "scale":1, #The length scale of the body, eg. for a ring this is the outer radius
-
-    #Body parameters
-    "n_equ":[0,0,1], #Direction of the equator of the body with respect
-    "alpha_equ":0, #Zero meridian of equatorial system
-    "w":0, #Rotational angular velocity [rad/ut]
-    "q0":0, #Initial time [rad], Longitude (azimutal angle) are calculated as: q = q0 + w (t - t0)
-
-    #Coordinates of the spangle (cartesian and spherical) in the body-centric system
-    "center_equ":[0,0,0],#Center of the body with respect to barycenter
-    "x_equ":1,"y_equ":0,"z_equ":0, #Cartesian coordinates
-    "r_equ":1,"q_equ":0,"f_equ":0, #Spherical coordinates: q: longitude, f: latitude
-    "ns_equ":[0,0,1], #Unitary vector normal to the spangle
-
-    #Coordinates of the spangle (cartesian and spherical) in the ecliptic system
-    "center_ecl":[0,0,0],#Center of the body with respect to barycenter
-    "x_ecl":1,"y_ecl":0,"z_ecl":0, #Cartesian coordinates of the spangle
-    "wx_ecl":[1,0,0],#y-axis on the surface of the tangent plane to the spangle: wx = (wy x ns)
-    "wy_ecl":[0,1,0],#y-axis on the surface of the tangent plane to the spangle: wy = (ns x ez)
-    "ns_ecl":[0,0,1],#Unitary vector normal to the spangle, calculated in the class
-
-    #Coordinates of the spangle (cartesian and spherical) in the intersection system
-    "center_int":[0,0,0],#Center of the body
-    "x_int":1,"y_int":0,"z_int":0,#Cartesian coordinates
-    "ns_int":[0,0,1],#Unitary vector normal to the spangle, calculated in the class
-    "rho_int":1,"az_int":0,"cosf_int":0, #Pseudo cylindrical coordinates of the spangle: rho, phi, cos(theta)
-    "cos_int":1, #Angle between normal to spangle and direction of intersection
-    "azim_int":0, #Azimuth of the direction of intersection
-    "n_int":[0,0,-np.inf],#Vector from the intersection origin to each spangle
-    "n_int_ecl":[0,0,-1],#Vector from the intersection origin to each spangle in the ecliptic syste,
-    "d_int":-np.inf, #Distance of the Spangle to intersection
-    "asp_int":1.0, #Effective area of the spangle with respect to intersection perspective
-    "z_cen_int":0.0, #z-coordinate of the center of the body to which the spangle belows
-    "hidden_by_int":"", #Which body intersect the observer or light coming to a Spangle
-    "transit_over_int":"", #Which body is intersected by the Spangle (is transiting over)
-
-    "string_int":"",#Temporal string
-
-    #Coordinates of the spangle (cartesian and spherical) in the observer system
-    "center_obs":[0,0,0], #Center of the body
-    "x_obs":1,"y_obs":0,"z_obs":0, #Cartesian coordinates of the spangle
-    "ns_obs":[0,0,1],#Unitary vector normal to the spangle, calculated in the class
-    "rho_obs":1,"az_obs":0,"cosf_obs":0, #Cylindrical coordinates of the spangle: rho, phi, cos(theta)
-    "cos_obs":1, #Angle between normal to spangle and direction of observer
-    "azim_obs":0, #Azimuth of the direction of the observer
-    "n_obs":[0,0,-np.inf],#Vector from the observer origin to each spangle
-    "d_obs":-np.inf, #Distance of the Spangle to light-source
-    "asp_obs":1.0, #Effective area of the spangle with respect to observer perspective
-    "z_cen_obs":0.0, #z-coordinate of the center of the body to which the spangle belows
-    "hidden_by_obs":"", #Which body intersect the observer or light coming to a Spangle
-    "transit_over_obs":"", #Which body is intersected by the Spangle (is transiting over)
-
-    #Coordinates of the spangle (cartesian and spherical) in the light-source system
-    "center_luz":[0,0,0],#Center of the body
-    "x_luz":1,"y_luz":0,"z_luz":0,#Calculated in the class
-    "ns_luz":[0,0,1],#Unitary vector normal to the spangle, calculated in the class
-    "rho_luz":1,"az_luz":0,"cosf_luz":0, #Cylindrical coordinates of the spangle: rho, phi, cos(theta)
-    "cos_luz":1, #Angle between normal to spangle and direction of light-source
-    "azim_luz":0, #Azimuth of the direction of the light-source
-    "n_luz":[0,0,-np.inf],#Vector from the light-source origin to each spangle
-    "d_luz":-np.inf, #Distance of the Spangle to light-source
-    "asp_luz":1, #Effective area of the spangle with respect to light-source perspective
-    "z_cen_luz":0.0, #z-coordinate of the center of the body to which the spangle belows
-    "hidden_by_luz":"", #Which body intersect the observer or light coming to a Spangle
-    "transit_over_luz":"", #Which body is intersected by the Spangle (is transiting over)
-
-    #Azimutal angles
-    "azim_obs_luz":0,#Difference between the azimuth of the observer over the spangle and that of light-source
-
-    #Geometrical parameters
-    "asp":1.0, #Effective area of the spangle in 3D
-    "dsp":1.0, #Effective diameter of spangle, dsp = 2*(asp/pi)**0.5
-
-    #Optical parameters
-    "scatterer":"",#Hash (identifier) of the scatterer used for this spangle
-    "albedo_gray_normal":1.0,#Wavelength-independent normal albedo
-    "albedo_gray_spherical":1.0,#Wavelength-independent spherical albedo
-    "tau_gray_optical":0.0,#Wavelength-independent optical depth
-
-    #Thermal characteristics
-    "emmitter":"",#Hash (identifier) of the emmitter used for this spangle
-    "Teq":273.15,#K, equilibrium temperature
-    "Tem":273.15,#K, emmision temperature
-    "emmisivity":1,#1 perfect black body
-
-    #Special states
-    "unset":True, #State has not been set
-    "hidden":False, #The spangle is not taken into account for photometry
-    "source":False, #The spangle belongs to a light-source (it does not reflect light)
-})
-SPANGLER_VISIBILITY_STATES=OrderedDict({
-    #Spangle state
-    "visible":False, #The spangle is visible from observer
-    "intersect":False, #Intermediate state to calculate intersections
-    "shadow":False, #The spangle is in the shadow of other spangler
-    "indirect":False, #The spangle is indirectly illuminated
-    "emit":False, #The spangle is emmitting
-    "above":False, #Intermediate state to calculate above or below state respect to ring
-})
-SPANGLER_COLUMNS.update(SPANGLER_VISIBILITY_STATES)
-SPANGLER_SOURCE_STATES=OrderedDict({
-    "illuminated":False, #The spangle is illuminated by the light-source
-    "transmit":False, #The spangle is illuminated but transmitting light
-    "transit":False, #The spangle is transiting
-    "occult":False, #The spangle is occulted by a light source
-})
-SPANGLER_COLUMNS.update(SPANGLER_SOURCE_STATES)
-SPANGLER_FLUX = OrderedDict({
-    'stellar_flux':0.0, # Incident Stellar Flux at the location of the spangle
-    'reflected_flux':0.0, # Reflected Flux from the spangle towards the observer
-    'transit_flux':0.0, # Flux blocked from the star during transit
-    'thermal_flux':0.0, # Thermal Emission Flux from the spangle towards the observer
-})
-SPANGLER_COLUMNS.update(SPANGLER_FLUX)
-"""
 
 # --------------------------------------------------
 # Constants of module body

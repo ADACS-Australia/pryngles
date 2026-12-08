@@ -22,6 +22,13 @@ list of the features introduced in each version family of the package.
     spangles hidden from the observer by the ring: `(sys.data.hidden_mask_obs & sys.sg.body_bit("Ring")) != 0`.
   - **Column dtypes**: coordinate, cosine and Stokes columns are `float64` from construction, and `beta_loc` is
     now a `float64` column (previously `object`).
+  - **Performance — numba replaces the C extension**: the compiled `cpixx` extension is replaced by `numba` code in
+    `pryngles.extensions`, and `numba` is now a dependency.
+  - **API change — removed extension helpers**: `ExtensionUtil`, `FourierCoefficients` and
+    `StokesScatterer.read_fourier` no longer exist. They are also gone from `pryngles.__all__`, so
+    `from pryngles import *` works again.
+  - **Vector accessor**: `df.vectors.<group>` returns a group of vector columns as an (N, 3) DataFrame, e.g.
+    `sys.data.vectors.center_ecl`.
   - **Benchmarks**: new `benchmarks/bench_lightcurve.py` times the regression-test systems phase by phase (see
     `benchmarks/README.md`).
   - `System` interface is now capable to flux modelling for arbitrary configurations and parameters

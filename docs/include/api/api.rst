@@ -29,6 +29,7 @@ Thus, for instance, the module :doc:`Spangler <spangler>` contains a general-pur
 
    body
    consts
+   extensions
    orbit
    sampler
    scatterer
