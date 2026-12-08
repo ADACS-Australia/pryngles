@@ -5,6 +5,320 @@ In this guide you will find common procedures for developers.
 
 Run `make help` to list the common tasks (install, test, docs, release).
 
+Installing locally pryngles
+---------------------------
+
+To install pryngles from the local directory:
+
+```
+python -m pip install -e .
+```
+
+To also install the development and docs dependencies into the detected
+environment (an active conda/venv, otherwise `uv sync` if uv is available,
+otherwise a new `.venv`) use `make install`.  Run `make help` to list all
+the available tasks.
+
+
+Dependencies
+------------
+
+Dependencies are declared in `pyproject.toml`: `dependencies` for the
+package itself and the `dev` and `docs` groups under `[dependency-groups]`
+for development.  They can be installed with `make install` or, with
+pip 25.1 or newer, `python -m pip install --group dev --group docs -e .`.
+
+`uv.lock` pins the exact versions used by uv and by CI.  pip does not use
+it, so pip users get the newest versions allowed by `pyproject.toml`.
+
+To change a dependency:
+
+1. Edit `pyproject.toml`.
+
+2. Update the lock file (this is the only step that needs uv):
+
+   ```
+   make lock
+   ```
+
+3. Commit `pyproject.toml` and `uv.lock` together.
+
+CI installs with `uv sync --locked`, which fails if `uv.lock` does not match
+`pyproject.toml`.  The same check can be run locally with `make lock-check`.
+
+`make lock` keeps the versions already pinned.  `make lock-upgrade` moves
+everything to the newest versions allowed by `pyproject.toml`; run the tests
+afterwards.  Different uv versions can produce slightly different lock files,
+so unrelated changes in `uv.lock` diffs are usually harmless.
+
+`pandas` is currently capped at `<3.1`.  From pandas 3.1,
+`df.loc[:, (bodies, effect)]` in `System.compute_lightcurve` drops the
+`effect` column level.  Remove the cap once that is fixed.
+
+
+Contribute
+----------
+
+For the contributor:
+
+- Fork. Create a fork of the repository.
+
+- Clone. Clone the repository locally.
+
+- Contribute. Change the files you need to change.
+
+- Stash. Create a copy of the files you have changed.
+  ```
+  git stash
+  ```
+
+- Pull from upstream, the remote of the main repository (add it once with
+  `git remote add upstream <url>`).
+  ```
+  git pull upstream <branch>
+  ```
+
+- Pop.
+  ```
+  git stash pop
+  ```
+
+- Commit and push.
+  ```
+  git commit -am "Message"
+  git push
+  ```
+
+- Pull request.
+
+For the main developer:
+
+- Accept pull request.
+
+- Stash.
+  ```
+  git stash
+  ```
+
+- Pull.
+  ```
+  git pull
+  ```
+
+- Pop.
+  ```
+  git stash pop
+  ```
+
+- Commit and push.
+  ```
+  git commit -am "Message"
+  git push
+  ```
+
+Developing Cycle
+----------------
+
+Tasks:
+
+- Change an existing module.
+- Create a new module.
+- Release a new version or a test version (see below).
+
+### Change an existing module
+
+1. Edit the module in `src/pryngles/<module>.py`.
+
+2. Add or update the tests in `tests/test_<module>.py`.
+
+3. Test the module:
+
+   ```
+   python -m pytest tests/test_<module>.py
+   ```
+
+4. Test the whole package, and run the regression tests (see
+   `tests/regression/README.md`):
+
+   ```
+   make test
+   make test-regression
+   ```
+
+5. If you changed docstrings or the README, build the docs.  Warnings are
+   errors:
+
+   ```
+   make docs
+   ```
+
+### Create a new module
+
+1. Create `src/pryngles/<module>.py`, import its public names in
+   `src/pryngles/__init__.py` and add them to `__all__`.
+
+2. Write the tests in `tests/test_<module>.py`.
+
+3. Add a page for it in `docs/include/api/` and list it in the `toctree`
+   of `docs/include/api/api.rst`.
+
+4. Test the module and the whole package as described above.
+
+Version management
+------------------
+
+- The version is defined in one place, `src/pryngles/version.py`.  `pyproject.toml` reads
+  it from there, so there is nothing else to keep in sync.
+
+- Releases are numbered `x.y.z`.  Test versions uploaded to TestPyPI add a
+  fourth number, `x.y.z.w`: if we are in version 1.0.2 and want to release a
+  test version it will be 1.0.2.1.
+
+
+Each time a new version is released, either in the production or test
+platform, the src/pryngles/version.py is updated.
+
+The version variable is available as:
+
+```
+from pryngles import *
+print(version)
+```
+
+or the preferred:
+
+```
+import pryngles as pr
+print(pr.version)
+```
+
+Release a test version
+----------------------
+
+Test versions are uploaded to TestPyPI.  Set the version `x.y.z.w` in
+`src/pryngles/version.py` (see *Version management* above), commit the
+change and then:
+
+```
+make release-test
+```
+
+It refuses to run if tracked files have uncommitted changes.  Otherwise it
+removes any old `dist/` and `build/`, builds the sdist and wheel into
+`dist/` and uploads them to TestPyPI.  `make build` only builds them (without
+uv it also runs `twine check`).
+
+If uv is available it uses `uv build` and `uv publish`; set `UV_PUBLISH_TOKEN`
+to an API token first (from TestPyPI for `make release-test`, from PyPI for
+`make release`).  Otherwise it uses `python -m build` and `twine`,
+which have to be installed (`python -m pip install build twine`); twine asks
+for credentials (use an API token, user name `__token__`) or reads
+`~/.pypirc`.  The version currently in the source can be obtained with:
+
+```
+python -c "from pryngles.version import version; print(version)"
+```
+
+Then check it in a clean virtual environment (see below).  The extra index
+provides the dependencies, which are not on TestPyPI:
+
+```
+python -m pip install --index-url https://test.pypi.org/simple/ --extra-index-url https://pypi.org/simple pryngles==x.y.z.w
+python -c "import pryngles as pr; print(pr.version)"
+```
+
+and execute the notebooks `examples/pryngles-test-releases.ipynb` and
+`tutorials/Quickstart-System.ipynb` (run the latter from inside `tutorials/`,
+it saves its figures to `../gallery`).
+
+Release a new version
+---------------------
+
+To release a new version of the package to the PyPI repo, set the new version
+`x.y.z` in `src/pryngles/version.py`, commit the change and then:
+
+```
+make release
+```
+
+It works like `make release-test` (same checks and tools, see above), but
+uploads to PyPI, so use a PyPI API token.
+
+Then tag the released commit and push the tag, where `<remote>` is the remote of
+the main repository.  `make release` refuses to run with uncommitted changes,
+so `HEAD` is the commit that was built:
+
+```
+git tag -a vx.y.z -m "Version x.y.z"
+git push <remote> vx.y.z
+```
+
+The tag is what ties a release on PyPI to the code it was built from, and a
+GitHub release can be created from it.
+
+Then check the release in a clean virtual environment (see below):
+
+```
+python -m pip install -U pryngles
+python -c "import pryngles as pr; print(pr.version)"
+```
+
+and execute the notebooks `examples/pryngles-test-releases.ipynb` and
+`tutorials/Quickstart-System.ipynb` (run the latter from inside `tutorials/`).
+
+Create a virtual environment to test Pryngles
+---------------------------------------------
+
+To check that a released version installs and works, use a clean virtual
+environment outside the repository:
+
+```
+python3 -m venv /tmp/pryngles-test
+source /tmp/pryngles-test/bin/activate
+```
+
+With uv use `uv venv /tmp/pryngles-test` instead.  uv environments have no
+pip, so replace `python -m pip install` by `uv pip install` in the commands
+below.
+
+To execute the notebooks install Jupyter in the environment and start it from
+there, so that it uses that Python:
+
+```
+python -m pip install jupyter
+jupyter-notebook
+```
+
+If you start Jupyter from another environment, register this one as a kernel
+and select it in the notebook:
+
+```
+python -m ipykernel install --user --name pryngles-test
+```
+
+To leave the environment use `deactivate`, and to remove it delete its
+directory:
+
+```
+deactivate
+rm -rf /tmp/pryngles-test
+```
+
+Create a branch 
+---------------
+
+If you want to create a branch `newbranch` use:
+
+```
+git checkout -b newbranch
+```
+
+Change to another branch:
+
+```
+git checkout master
+```
+
 Pryngles Data Repository
 ------------------------
 
@@ -12,7 +326,7 @@ The newest versions of Pryngles depend on different sources of data.
 
 Data is stored in a Google Drive repository.
 
-This are the routines in Google Script for create a list of files:
+These are the routines in Google Script to create a list of files:
 
 function generate_index_file() {
   /*
@@ -77,6 +391,8 @@ function list_files() {
       return nfiles;
     }
 }
+
+<!-- TODO: this section describes the existing cpixx C extension; delete it when cpixx is replaced by numba. -->
 
 C Extension
 -----------
@@ -206,314 +522,6 @@ The alternative is to use Python:
 - https://book.pythontips.com/en/latest/python_c_extension.html
 - https://realpython.com/build-python-c-extension-module/
 - https://docs.python.org/3/extending/extending.html
-
-Contribute
-----------
-
-For the contributor:
-
-- Fork. Create a fork of the repository.
-
-- Clone. Clone the repository locally.
-
-- Contribute. Change the files you need to change.
-
-- Stash. Create a copy of the files you have changed.
-  ```
-  git stash
-  ```
-
-- Pull from master.
-  ```
-  git pull upstream <branch>
-  ```
-
-- Pop.
-  ```
-  git stash pop
-  ```
-
-- Commit and push.
-  ```
-  git commit -am "Message"
-  ```
-
-- Pull request.
-
-For the main developer:
-
-- Accept pull request.
-
-- Stash.
-  ```
-  git stash
-  ```
-
-- Pull.
-  ```
-  git pull
-  ```
-
-- Pop.
-  ```
-  git stash pop
-  ```
-
-- Commit and push.
-  ```
-  git commit -am "Message"
-  ```
-
-Developing Cycle
-----------------
-
-Tasks:
-
-- Change an existing module.
-- Create a new module.
-- Release a new version or a test version (see below).
-
-### Change an existing module
-
-1. Edit the module in `src/pryngles/<module>.py`.
-
-2. Add or update the tests in `tests/test_<module>.py`.
-
-3. Test the module:
-
-   ```
-   python -m pytest tests/test_<module>.py
-   ```
-
-4. Test the whole package, and run the regression tests (see
-   `tests/regression/README.md`):
-
-   ```
-   make test
-   make test-regression
-   ```
-
-5. If you changed docstrings or the README, build the docs.  Warnings are
-   errors:
-
-   ```
-   make docs
-   ```
-
-### Create a new module
-
-1. Create `src/pryngles/<module>.py`, import its public names in
-   `src/pryngles/__init__.py` and add them to `__all__`.
-
-2. Write the tests in `tests/test_<module>.py`.
-
-3. Add a page for it in `docs/include/api/` and list it in the `toctree`
-   of `docs/include/api/api.rst`.
-
-4. Test the module and the whole package as described above.
-
-Version management
-------------------
-
-- The version is defined in one place, `src/pryngles/version.py`.  `pyproject.toml` reads
-  it from there, so there is nothing else to keep in sync.
-
-- Releases are numbered `x.y.z`.  Test versions uploaded to TestPyPI add a
-  fourth number, `x.y.z.w`: if we are in version 1.0.2 and want to release a
-  test version it will be 1.0.2.1.
-
-
-Each time a new version is released, either in the production or test
-platform, the src/pryngles/version.py is updated.
-
-Version variable can be upload as:
-
-```
-from pryngles import *
-print(version)
-```
-
-or the preferred:
-
-```
-import pryngles as pr
-print(pr.version)
-```
-
-Installing locally pryngles
----------------------------
-
-To install pryngles from the local directory:
-
-```
-python -m pip install -e .
-```
-
-To also install the development and docs dependencies into the detected
-environment (an active conda/venv, otherwise `uv sync` if uv is available,
-otherwise a new `.venv`) use `make install`.  Run `make help` to list all
-the available tasks.
-
-
-Dependencies
-------------
-
-Dependencies are declared in `pyproject.toml`: `dependencies` for the
-package itself and the `dev` and `docs` groups under `[dependency-groups]`
-for development.  They can be installed with `make install` or, with
-pip 25.1 or newer, `python -m pip install --group dev --group docs -e .`.
-
-`uv.lock` pins the exact versions used by uv and by CI.  pip does not use
-it, so pip users get the newest versions allowed by `pyproject.toml`.
-
-To change a dependency:
-
-1. Edit `pyproject.toml`.
-
-2. Update the lock file (this is the only step that needs uv):
-
-   ```
-   make lock
-   ```
-
-3. Commit `pyproject.toml` and `uv.lock` together.
-
-CI installs with `uv sync --locked`, which fails if `uv.lock` does not match
-`pyproject.toml`.  The same check can be run locally with `make lock-check`.
-
-`make lock` keeps the versions already pinned.  `make lock-upgrade` moves
-everything to the newest versions allowed by `pyproject.toml`; run the tests
-afterwards.  Different uv versions can produce slightly different lock files,
-so unrelated changes in `uv.lock` diffs are usually harmless.
-
-`pandas` is currently capped at `<3.1`.  From pandas 3.1,
-`df.loc[:, (bodies, effect)]` in `System.compute_lightcurve` drops the
-`effect` column level.  Remove the cap once that is fixed.
-
-
-Release a new version
----------------------
-
-To release a new version of the package to the PyPI repo, set the new version
-`x.y.z` in `src/pryngles/version.py`, commit the change and then:
-
-```
-make release
-```
-
-It refuses to run if tracked files have uncommitted changes.  Otherwise it
-removes any old `dist/` and `build/`, builds the sdist and wheel into
-`dist/` and uploads them.  `make build` only builds them (without uv it
-also runs `twine check`).
-
-If uv is available it uses `uv build` and `uv publish`; set `UV_PUBLISH_TOKEN`
-to a PyPI API token first.  Otherwise it uses `python -m build` and `twine`,
-which have to be installed (`python -m pip install build twine`); twine asks
-for credentials (use an API token, user name `__token__`) or reads
-`~/.pypirc`.  The version currently in the source can be obtained with:
-
-```
-python -c "from pryngles.version import version; print(version)"
-```
-
-Then tag the released commit and push the tag, where `<remote>` is the remote of
-the main repository.  `make release` refuses to run with uncommitted changes,
-so `HEAD` is the commit that was built:
-
-```
-git tag -a vx.y.z -m "Version x.y.z"
-git push <remote> vx.y.z
-```
-
-The tag is what ties a release on PyPI to the code it was built from, and a
-GitHub release can be created from it.
-
-Then check the release in a clean virtual environment (see below):
-
-```
-python -m pip install -U pryngles
-python -c "import pryngles as pr; print(pr.version)"
-```
-
-and execute the notebooks `examples/pryngles-test-releases.ipynb` and
-`examples/pryngles-tutorial-quickstart.ipynb`.
-
-Release a test version
-----------------------
-
-Test versions are uploaded to TestPyPI.  Set the version `x.y.z.w` in
-`src/pryngles/version.py`, commit the change and then:
-
-```
-make release-test
-```
-
-It works like `make release` (same tools and credentials), but uploads to TestPyPI.
-
-Then check it in a clean virtual environment (see below).  The extra index
-provides the dependencies, which are not on TestPyPI:
-
-```
-python -m pip install --index-url https://test.pypi.org/simple/ --extra-index-url https://pypi.org/simple pryngles==x.y.z.w
-python -c "import pryngles as pr; print(pr.version)"
-```
-
-and execute the notebooks `examples/pryngles-test-releases.ipynb` and
-`examples/pryngles-tutorial-quickstart.ipynb`.  For version numbers see
-*Version management* above.
-
-Create a virtual environment to test Pryngles
----------------------------------------------
-
-To check that a released version installs and works, use a clean virtual
-environment outside the repository:
-
-```
-python3 -m venv /tmp/pryngles-test
-source /tmp/pryngles-test/bin/activate
-```
-
-With uv use `uv venv /tmp/pryngles-test` instead.  uv environments have no
-pip, so replace `python -m pip install` by `uv pip install` in the commands
-below.
-
-To execute the notebooks install Jupyter in the environment and start it from
-there, so that it uses that Python:
-
-```
-python -m pip install jupyter
-jupyter-notebook
-```
-
-If you start Jupyter from another environment, register this one as a kernel
-and select it in the notebook:
-
-```
-python -m ipykernel install --user --name pryngles-test
-```
-
-To leave the environment use `deactivate`, and to remove it delete its
-directory:
-
-```
-deactivate
-rm -rf /tmp/pryngles-test
-```
-
-Create a branch 
----------------
-
-If you want to create a branch `newbranch` use:
-
-```
-git checkout -b newbranch
-```
-
-Change to another branch:
-
-```
-git checkout master
-```
 
 References
 ----------
