@@ -1,5 +1,5 @@
 .. mdinclude:: ../README.md
-   :end-line: 58
+   :end-line: 57
 
 .. toctree::
    :titlesonly:

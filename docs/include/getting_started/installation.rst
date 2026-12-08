@@ -5,6 +5,6 @@ Download and Install
 This section will guide you through the steps required to install and set up the package
 
 .. mdinclude:: ../../../README.md
-    :start-line: 68
-    :end-line: 108
+    :start-line: 67
+    :end-line: 107
     
