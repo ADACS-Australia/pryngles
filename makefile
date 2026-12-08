@@ -1,125 +1,91 @@
-##################################################################
-#                                                                #
-#.#####...#####...##..##..##..##...####...##......######...####..#
-#.##..##..##..##...####...###.##..##......##......##......##.....#
-#.#####...#####.....##....##.###..##.###..##......####.....####..#
-#.##......##..##....##....##..##..##..##..##......##..........##.#
-#.##......##..##....##....##..##...####...######..######...####..#
-#................................................................#
-#                                                                #
-# PlanetaRY spanGLES                                             #
-#                                                                #
-##################################################################
-# License http://github.com/seap-udea/pryngles-public            #
-##################################################################
+.DEFAULT_GOAL := help
+.PHONY: help install test test-regression docs docs-autobuild docs-clean clean build release release-test \
+        uv-install uv-test uv-test-regression uv-docs uv-docs-autobuild uv-lock uv-lock-check uv-lock-upgrade \
+        uv-build uv-release uv-release-test _require-clean-tree
 
-.PHONY: release show docs docs-clean
-
-# Prefer local venv python if present
+# Targets without a prefix use whatever Python is first on PATH (an activated
+# venv or conda env) with pip. Targets prefixed with "uv-" use uv and ignore PYTHON.
 PYTHON ?= python3
-ifeq ($(wildcard .venv/bin/python),.venv/bin/python)
-PYTHON := .venv/bin/python
-endif
+SPHINX_ARGS = -M html docs docs/_build -W --keep-going
 
-##################################################################
-#BASIC RULES
-##################################################################
-clean:cleancrap
+help: ## Show this help
+	@echo "Usage: make <target> [PYTHON=/path/to/python]    (Python in use: $(PYTHON))"
+	@awk -F':.*## ' '/^[a-zA-Z_-]+:.*## /{printf "  %-20s %s\n", $$1, $$2}' $(MAKEFILE_LIST)
 
-cleanall:cleancrap cleanout cleandist
+# ---- pip / any Python ------------------------------------------------------
 
-#=========================
-#Clean
-#=========================
-cleancrap:
-	@echo "Cleaning crap..."
-	@-find . -name "*~" -delete
-	@-find . -name "#*#" -delete
-	@-find . -name "#*" -delete
-	@-find . -name ".#*" -delete
-	@-find . -name ".#*#" -delete
-	@-find . -name ".DS_Store" -delete
-	@-find . -name "Icon*" -delete
-	@-find . -name "*.egg-info*" -type d | xargs rm -fr
+install: ## pip install the package (editable) with dev and docs deps (pip >= 25.1)
+	$(PYTHON) -m pip install --group dev --group docs -e .
 
-cleanout:
-	@echo "Cleaning all compiled objects..."
-	@-find . -name "*.o" -delete
-	@-find . -name "*.opp" -delete
-	@-find . -name "*.gcno" -delete
-	@-find . -name "*.gcda" -delete
-	@-find . -name "*.gcov" -delete
-	@-find . -name "*.info" -delete
-	@-find . -name "*.out" -delete
-	@-find . -name "*.tout" -delete
-	@-find . -name "*.so" -delete
-	@-find . -name '__pycache__' -type d | xargs rm -fr
-	@-find . -name '.ipynb_checkpoints' -type d | xargs rm -fr
+test: ## Run the test suite
+	$(PYTHON) -m pytest
 
-cleandist:
-	@-rm -rf dist/
-	@-rm -rf build/
+test-regression: ## Run the regression tests
+	$(PYTHON) -m pytest --regression
 
-##################################################################
-#TEST
-##################################################################
-test:
-	@$(PYTHON) -m pytest
+docs: ## Build the HTML docs into docs/_build
+	rm -rf docs/_build
+	$(PYTHON) -m sphinx.cmd.build $(SPHINX_ARGS)
 
-test-regression:
-	@$(PYTHON) -m pytest --regression
+docs-autobuild: ## Serve the docs with auto-rebuild (http://127.0.0.1:8000)
+	$(PYTHON) -m sphinx_autobuild docs docs/_build/html --watch src
 
-##################################################################
-#GIT
-##################################################################
-commit:
-	@echo "Commiting..."
-	@-git commit -am "Commit"
-	@-git push
+docs-clean: ## Remove built docs
+	rm -rf docs/_build
 
-pull:
-	@echo "Pulling new files..."
-	@-git pull
+clean: docs-clean ## Remove build artifacts, the compiled extension and caches
+	rm -rf build dist src/*.egg-info src/pryngles/*.so .pytest_cache .ruff_cache .coverage
+	find src tests -name __pycache__ -prune -exec rm -rf {} +
 
-##################################################################
-#PACKAGE RULES
-##################################################################
-# Example:
-#   make release RELMODE=release VERSION=1.0.0
-#   make release RELMODE=test VERSION=1.0.0
-RELMODE ?= release
-VERSION ?=
+build: ## Build the sdist and wheel into dist/ (needs: pip install build twine)
+	rm -rf dist build
+	$(PYTHON) -m build
+	$(PYTHON) -m twine check dist/*
 
-show:
-	@python3 -c "import re, pathlib; t=pathlib.Path('setup.py').read_text(encoding='utf-8'); print('setup.py:', re.search(r\"^\\s*version\\s*=\\s*['\\\"]([^'\\\"]+)['\\\"]\", t, re.M).group(1))"
-	@python3 -c "from pryngles.version import version; print('package :', version)"
+release: _require-clean-tree build ## Upload to PyPI with twine (prompts, or reads ~/.pypirc)
+	$(PYTHON) -m twine upload dist/*
 
-release:
-	@echo "Releasing a new version..."
-	@bash bin/release.sh $(RELMODE) $(VERSION)
+release-test: _require-clean-tree build ## Upload to TestPyPI with twine
+	$(PYTHON) -m twine upload --repository testpypi dist/*
 
-pipinstall:
-	@$(PIP) install -e .
+# ---- uv --------------------------------------------------------------------
+# uv-lock* only read/write uv.lock. CI checks it with `uv sync --locked`, so run
+# `make uv-lock` after editing dependencies in pyproject.toml.
 
-import:
-	@python3 -c "from pryngles import *;print(version)"
+uv-install: ## uv sync: create/update .venv with dev and docs deps
+	uv sync --locked --group docs
 
-##################################################################
-#REQUIREMENTS
-##################################################################
-requirements:
-	@python3 bin/generate_requirements.py
-	@python3 -m pip install -r requirements.txt
+uv-test: ## Run the test suite with uv
+	uv run --locked pytest
 
-##################################################################
-# DOCS
-##################################################################
-docs:
-	@$(PYTHON) -m pip install -U pip
-	@$(PYTHON) -m pip install -e .
-	@$(PYTHON) -m pip install -r docs/requirements.txt
-	@rm -rf docs/_build
-	@$(PYTHON) -m sphinx.cmd.build -M html docs docs/_build
+uv-test-regression: ## Run the regression tests with uv
+	uv run --locked pytest --regression
 
-docs-clean:
-	@rm -rf docs/_build
+uv-docs: ## Build the HTML docs with uv
+	rm -rf docs/_build
+	uv run --locked --group docs sphinx-build $(SPHINX_ARGS)
+
+uv-docs-autobuild: ## Serve the docs with auto-rebuild, with uv
+	uv run --locked --group docs sphinx-autobuild docs docs/_build/html --watch src
+
+uv-lock: ## Update uv.lock to match pyproject.toml (keeps existing pins)
+	uv lock
+
+uv-lock-check: ## Check uv.lock is up to date (what CI checks)
+	uv lock --check
+
+uv-lock-upgrade: ## Upgrade ALL dependencies in uv.lock
+	uv lock --upgrade
+
+uv-build: ## Build the sdist and wheel into dist/ with uv
+	rm -rf dist build
+	uv build
+
+uv-release: _require-clean-tree uv-build ## Upload to PyPI with uv (set UV_PUBLISH_TOKEN)
+	uv publish
+
+uv-release-test: _require-clean-tree uv-build ## Upload to TestPyPI with uv (set UV_PUBLISH_TOKEN)
+	uv publish --publish-url https://test.pypi.org/legacy/
+
+_require-clean-tree:
+	@git diff --quiet && git diff --cached --quiet || { echo "error: working tree is not clean; commit or stash first" >&2; exit 1; }

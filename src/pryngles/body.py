@@ -453,15 +453,16 @@ class Planet(Body):
         ----------
         model : `dict`
             A dictionary specifying the temperature model type and its parameters.
-            The dictionary should have the following structure:
-            {
-                "type": "Model Type",
-                "params": {
-                    "param1": value1,
-                    "param2": value2,
-                    ...
+            The dictionary should have the following structure::
+
+                {
+                    "type": "Model Type",
+                    "params": {
+                        "param1": value1,
+                        "param2": value2,
+                        ...
+                    }
                 }
-            }
 
         Raises
         ------

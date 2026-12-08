@@ -233,7 +233,7 @@ class LambertianGraySurface(Scatterer):
 
     def get_albedo(self, eta, zeta, delta, lamb, **params):
         """
-        Compute the directional albedo for a given incident angle :math:`\\eta`in a planetary
+        Compute the directional albedo for a given incident angle :math:`\\eta` in a planetary
         gray Lambertian surface, assuming a gray, isotropic scattering law.
 
         Parameters
@@ -262,8 +262,9 @@ class LambertianGraySurface(Scatterer):
 
         Note
         ------------
-        | The directional-dependent albedo is precomputed via numerical integration of the phase law
-          and interpolated for efficiency.
+        The directional-dependent albedo is precomputed via numerical integration of the phase law
+        and interpolated for efficiency.
+
         Since you provide a value for surface albedo ``AL``, we implement a root method to find the
         `single scattering albedo` :math:`\\gamma` in order to compute the directional dependence
         (:math:`\\cos\\eta_i`) of albedo (Eq. 12) **[1]**, where :math:`\\eta_i` refers to the incidence
