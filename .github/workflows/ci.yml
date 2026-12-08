@@ -39,10 +39,10 @@ jobs:
           python -m pip install pytest
 
       - name: Run tests
-        run: make test
+        run: make uv-test
 
       - name: Run regression tests
-        run: make test-regression
+        run: make uv-test-regression
 
   docs:
     name: docs build
@@ -64,4 +64,4 @@ jobs:
         run: uv sync --locked --group docs
 
       - name: Build docs
-        run: make docs
+        run: make uv-docs

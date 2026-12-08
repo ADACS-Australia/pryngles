@@ -14,10 +14,10 @@ To install pryngles from the local directory:
 python -m pip install -e .
 ```
 
-To also install the development and docs dependencies into the detected
-environment (an active conda/venv, otherwise `uv sync` if uv is available,
-otherwise a new `.venv`) use `make install`.  Run `make help` to list all
-the available tasks.
+To also install the development and docs dependencies, use `make install`
+with an activated environment (or pass `PYTHON=/path/to/python`).  With uv,
+use `make uv-install`, which creates or updates `.venv`.  Run `make help`
+to list all the available tasks.
 
 
 Dependencies
@@ -25,8 +25,10 @@ Dependencies
 
 Dependencies are declared in `pyproject.toml`: `dependencies` for the
 package itself and the `dev` and `docs` groups under `[dependency-groups]`
-for development.  They can be installed with `make install` or, with
-pip 25.1 or newer, `python -m pip install --group dev --group docs -e .`.
+for development.  With an activated environment (and pip 25.1 or newer)
+they can be installed with `make install` or
+`python -m pip install --group dev --group docs -e .`; with uv use
+`make uv-install`.
 
 `uv.lock` pins the exact versions used by uv and by CI.  pip does not use
 it, so pip users get the newest versions allowed by `pyproject.toml`.
@@ -38,18 +40,19 @@ To change a dependency:
 2. Update the lock file (this is the only step that needs uv):
 
    ```
-   make lock
+   make uv-lock
    ```
 
 3. Commit `pyproject.toml` and `uv.lock` together.
 
 CI installs with `uv sync --locked`, which fails if `uv.lock` does not match
-`pyproject.toml`.  The same check can be run locally with `make lock-check`.
+`pyproject.toml`.  The same check can be run locally with
+`make uv-lock-check`.
 
-`make lock` keeps the versions already pinned.  `make lock-upgrade` moves
-everything to the newest versions allowed by `pyproject.toml`; run the tests
-afterwards.  Different uv versions can produce slightly different lock files,
-so unrelated changes in `uv.lock` diffs are usually harmless.
+`make uv-lock` keeps the versions already pinned.  `make uv-lock-upgrade`
+moves everything to the newest versions allowed by `pyproject.toml`; run the
+tests afterwards.  Different uv versions can produce slightly different lock
+files, so unrelated changes in `uv.lock` diffs are usually harmless.
 
 `pandas` is currently capped at `<3.1`.  From pandas 3.1,
 `df.loc[:, (bodies, effect)]` in `System.compute_lightcurve` drops the
@@ -145,12 +148,16 @@ Tasks:
    make test-regression
    ```
 
+   With uv, use `make uv-test` and `make uv-test-regression` instead.
+
 5. If you changed docstrings or the README, build the docs.  Warnings are
    errors:
 
    ```
    make docs
    ```
+
+   With uv, use `make uv-docs`.
 
 ### Create a new module
 
@@ -203,17 +210,23 @@ change and then:
 make release-test
 ```
 
-It refuses to run if tracked files have uncommitted changes.  Otherwise it
-removes any old `dist/` and `build/`, builds the sdist and wheel into
-`dist/` and uploads them to TestPyPI.  `make build` only builds them (without
-uv it also runs `twine check`).
+or, with uv:
 
-If uv is available it uses `uv build` and `uv publish`; set `UV_PUBLISH_TOKEN`
-to an API token first (from TestPyPI for `make release-test`, from PyPI for
-`make release`).  Otherwise it uses `python -m build` and `twine`,
-which have to be installed (`python -m pip install build twine`); twine asks
-for credentials (use an API token, user name `__token__`) or reads
-`~/.pypirc`.  The version currently in the source can be obtained with:
+```
+make uv-release-test
+```
+
+Both refuse to run if tracked files have uncommitted changes.  They remove
+any old `dist/` and `build/`, build the sdist and wheel into `dist/` and
+upload them to TestPyPI.  `make build` only builds them and runs `twine
+check`; `make uv-build` only builds them with uv.
+
+`make release-test` uses `python -m build` and `twine`, which have to be
+installed (`python -m pip install build twine`); twine asks for credentials
+(use an API token, user name `__token__`) or reads `~/.pypirc`.
+`make uv-release-test` uses `uv build` and `uv publish`; set
+`UV_PUBLISH_TOKEN` to a TestPyPI API token first.  The version currently in
+the source can be obtained with:
 
 ```
 python -c "from pryngles.version import version; print(version)"
@@ -241,12 +254,18 @@ To release a new version of the package to the PyPI repo, set the new version
 make release
 ```
 
-It works like `make release-test` (same checks and tools, see above), but
-uploads to PyPI, so use a PyPI API token.
+or, with uv:
+
+```
+make uv-release
+```
+
+They work like `make release-test` and `make uv-release-test` (same checks
+and tools, see above), but upload to PyPI, so use a PyPI API token.
 
 Then tag the released commit and push the tag, where `<remote>` is the remote of
-the main repository.  `make release` refuses to run with uncommitted changes,
-so `HEAD` is the commit that was built:
+the main repository.  Both release targets refuse to run with uncommitted
+changes, so `HEAD` is the commit that was built:
 
 ```
 git tag -a vx.y.z -m "Version x.y.z"

@@ -141,7 +141,7 @@ $ cd pryngles
 $ pip install -e .
 ```
 
-Common development tasks (installing, tests, docs) are available through `make`: run `make help` to list them. See also `doc/DEVELOPERS.md`.
+Common development tasks (installing, tests, docs) are available through `make`: run `make help` to list them. Targets without a prefix use whatever Python is first on PATH (an activated environment); `uv-` targets (for example `make uv-install`, `make uv-test`) use uv. See also `doc/DEVELOPERS.md`.
 
 ### In GoogleColab:
 
