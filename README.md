@@ -147,7 +147,7 @@ Common development tasks (installing, tests, docs) are available through `make`:
 
 If you are used to `GoogleColab` environment, you may also install `pryngles` by executing:
 
-```python
+```bash
 !pip install -Uq pryngles
 ```
 
