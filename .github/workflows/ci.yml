@@ -32,7 +32,6 @@ jobs:
       - name: Install package and test dependencies
         run: |
           python -m pip install --upgrade pip
-          # Editable install also builds the cpixx C extension.
           python -m pip install -e .
           python -m pip install pytest
 
