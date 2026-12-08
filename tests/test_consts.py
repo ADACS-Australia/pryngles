@@ -88,7 +88,6 @@ def test_get_all():
         "SHADOW_COLOR_OBS",
         "SPANGLER_AREAS",
         "SPANGLER_COLUMNS",
-        "SPANGLER_COLUMNS_DOC",
         "SPANGLER_COL_COPY",
         "SPANGLER_COL_INT",
         "SPANGLER_COL_LUZ",
