@@ -4,6 +4,7 @@
 # https://www.sphinx-doc.org/en/master/usage/configuration.html
 
 import os
+import re
 import sys
 sys.path.insert(0, os.path.abspath('../src/pryngles'))
 
@@ -13,7 +14,11 @@ sys.path.insert(0, os.path.abspath('../src/pryngles'))
 project = 'Pryngles'
 copyright = '2026, Jorge I. Zuluaga, Sebastian Numpaque, Allard Veenstra, Jaime A. Alvarado-Montes, Mario Sucerquia'
 author = 'Zuluaga et al.'
-release = '1.0.0'
+# The version is defined in one place, src/pryngles/version.py.  Read it as text,
+# so that building the docs does not depend on importing the package.
+_version_py = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'src', 'pryngles', 'version.py')
+with open(_version_py) as f:
+    release = re.search(r'^version\s*=\s*["\']([^"\']+)["\']', f.read(), re.M).group(1)
 
 # -- General configuration ---------------------------------------------------
 # https://www.sphinx-doc.org/en/master/usage/configuration.html#general-configuration
@@ -24,7 +29,9 @@ napoleon_numpy_docstring = True
 napoleon_google_docstring = False
 
 templates_path = ['_templates']
-exclude_patterns = ['_build', 'Thumbs.db', '.DS_Store']
+exclude_patterns = ['_build', 'Thumbs.db', '.DS_Store',
+                    # only ever mdinclude'd from include/tutorials/*.rst, never standalone pages
+                    'include/tutorials/notebooks/*.md']
 pygment_style = 'sphinx'
 
 
@@ -32,7 +39,6 @@ pygment_style = 'sphinx'
 # https://www.sphinx-doc.org/en/master/usage/configuration.html#options-for-html-output
 
 html_theme = "pydata_sphinx_theme"
-html_static_path = ['_static']
 html_theme_options = {
     "logo": {
         "image_light": "pryngles_logo.png",

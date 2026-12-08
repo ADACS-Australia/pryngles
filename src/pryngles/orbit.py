@@ -85,14 +85,14 @@ class Orbit(PrynglesCommon):
 
     elements : `dict`
         Dictionary with the orbital elements provided for the second body.
-        Valid orbital elements are defined in :any:`const.REBOUND_ORBITAL_PROPERTIES`
+        Valid orbital elements are defined in :any:`consts.REBOUND_ORBITAL_PROPERTIES`
 
     R-V : `np.array(3)`
         Cartesian components of center of mass position/velocity vector | **Default** = `[0, 0, 0]`
 
     Attributes
     --------------
-    sim : :any:`rebound.Simulation`
+    sim : ``rebound.Simulation``
         Rebound simulation corresponding to all particles in the system, i.e., the hierarchical N-body system.
         It contains all the rebound attributes associated to a simulation
     ORBIT_SIMULATIONS : `list`
@@ -230,11 +230,11 @@ class Orbit(PrynglesCommon):
         Orbit.ORBIT_SIMULATIONS += [self.sub_sim]
 
     def calculate_orbit(self, sim=None):
-        """Assemble a :any:`rebound.Simulation` Hierarchical N-body system from clustering 2-body systems.
+        """Assemble a ``rebound.Simulation`` Hierarchical N-body system from clustering 2-body systems.
 
         Parameters
         -------------
-        sim: :any:`rebound.Simulation`
+        sim: ``rebound.Simulation``
             Main simulation to assemble the hierarchical N-body system.
             This is used for recursion purposes | **Default** = `None`
 
@@ -293,7 +293,7 @@ class Orbit(PrynglesCommon):
         Returns
         ----------
         :
-            sim : :any:`rebound.Simulation`
+            sim : ``rebound.Simulation``
                 Assembled simulation of the system
             states: `list`
                 List of dictionaries having the state vector :math:`[x, y, z, v_x, v_y, v_z]` of

@@ -1,3 +1,4 @@
+<!-- docs/ includes parts of this file by line number (docs/index.rst, docs/include/getting_started/installation.rst, docs/include/tutorials/polarization.rst). If you add or remove lines, update their start-line/end-line. -->
 # Pryngles
 
 ## PlanetaRY spaNGLES
@@ -11,7 +12,6 @@
 [![license](https://img.shields.io/pypi/l/pryngles)](https://pypi.org/project/pryngles/)
 [![implementation](https://img.shields.io/pypi/implementation/pryngles)](https://pypi.org/project/pryngles/)
 [![pythonver](https://img.shields.io/pypi/pyversions/pryngles)](https://pypi.org/project/pryngles/)
-[![python](https://img.shields.io/badge/python-3.12%2B-blue)](https://www.python.org/downloads/)
 [![docs](https://readthedocs.org/projects/pryngles/badge/?version=latest)](https://pryngles.readthedocs.io/)
 [![GitHub](https://img.shields.io/badge/GitHub-seap--udea%2Fpryngles-blue?logo=github)](https://github.com/seap-udea/pryngles)
 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/seap-udea/pryngles/blob/master/tutorials/Quickstart-RingedPlanet.ipynb)
@@ -64,7 +64,7 @@ If you use `pryngles` in your research, please cite the relevant paper(s):
 @article{ZuluagaEtAl2025AA,
   author  = {Veenstra, Allard K. and Zuluaga, Jorge I. and Alvarado-Montes, Jaime A. and Sucerquia, Mario and Stam, Daphne M.},
   title   = {A general polarimetric model for transiting and nontransiting ringed exoplanets},
-  journal = {Astronomy \\& Astrophysics},
+  journal = {Astronomy \& Astrophysics},
   year    = {2025},
   volume  = {693},
   pages   = {A310},
@@ -96,7 +96,7 @@ If you use `pryngles` in your research, please cite the relevant paper(s):
 This is an example of what can be done with `Pryngles`:
 
 <p align="center">
-<img src="https://raw.githubusercontent.com/seap-udea/pryngles-public/master/gallery/light-curve.png" alt="Logo""/>
+<img src="https://raw.githubusercontent.com/seap-udea/pryngles-public/master/gallery/light-curve.png" alt="Light curve example"/>
 </p>
 
 ## API Documentation
@@ -118,7 +118,7 @@ To install it, just execute:
    pip install -Uq pryngles
 ```
 
-### From soruces:
+### From sources:
 
 If you prefer, you may download from the
 [sources](https://pypi.org/project/pryngles/#files) or directly from our GitHub repository.
@@ -140,6 +140,9 @@ In case you want to contribute to our package, please use an editable installing
 $ cd pryngles
 $ pip install -e .
 ```
+
+Common development tasks (installing, tests, docs) are available through `make`: run `make help` to list them. Targets without a prefix use whatever Python is first on PATH (an activated environment); `uv-` targets (for example `make uv-install`, `make uv-test`) use uv. See also `doc/DEVELOPERS.md`.
+
 ### In GoogleColab:
 
 If you are used to `GoogleColab` environment, you may also install `pryngles` by executing:
@@ -149,6 +152,7 @@ If you are used to `GoogleColab` environment, you may also install `pryngles` by
 ```
 
 
+<!-- TODO: the Tutorials and Examples links point to seap-udea/pryngles-public, while the notebooks in tutorials/ here are different ones. Decide which set is canonical and align them. -->
 ## Tutorials
 
 We have prepared several `Jupyter` tutorials to guide you in the usage
@@ -207,7 +211,7 @@ In addition to the above, we acknowledge direct or indirect contributions from:
 
 For a detailed list of the newest features introduced in the latest
 releases please check [What's
-new](https://github.com/seap-udea/pryngles-public/blob/master/WHATSNEW.md).
+new](WHATSNEW.md).
 
 ## Quickstart
 
@@ -347,7 +351,7 @@ planetary radius which is inclined 30 degrees with respect to the
 orbital plane. It has an orbit with semimajor axis of 0.2 and
 eccentricity 0.0.
 
-> **NOTE:** The following section implements our previous `RingedPlanet` interface, which is limited to modeling simple systems. If you would like to use our new, still-in-development interface `System`, please refer to our [Tutorials](../tutorials/tutorials.html) section. 
+> **NOTE:** This section uses the legacy `RingedPlanet` interface, which is limited to modeling simple systems. For new work use the `System` interface described in [System (official) interface](#system-official-interface) above.
 
 Once the system is set we can *ensamble* a simulation, ie. creating an
 object able to produce a light-curve.
@@ -433,7 +437,7 @@ scattering and polarization code see:
   A147. [arXiv:1804.08357](https://arxiv.org/abs/1804.08357)
 
 Below is a simple example of how to compute the light curve of a
-ringed planet whose atmosphere and ring scatters reallistically the
+ringed planet whose atmosphere and ring scatters realistically the
 light of the star. The code compute the components of the Stokes
 vector and the degree of polarization of the diffusely reflected light
 on the system.
@@ -441,6 +445,10 @@ on the system.
 As shown in the example before, we first need to create the system:
 
 ```python
+import pryngles as pr
+import matplotlib.pyplot as plt
+from pryngles import Consts
+
 nspangles = 1000
 
 sys = pr.System()
