@@ -711,12 +711,8 @@ class System(PrynglesCommon):
 
         The joined :any:`spangler.Spangler` object is stored in ``self.sg``. It is used to sample and
         discretize the surface of all bodies defined in the system in order to compute
-        light-matter interactions.
-
-        Attributes
-        ------------
-        data : `pd.DataFrame`
-            Contains :any:`consts.SPANGLER_COLUMNS` and sets the  default observer/light states.
+        light-matter interactions. The resulting table (:any:`consts.SPANGLER_COLUMNS`, with the
+        default observer/light states set) is available as :attr:`data`.
 
         Raises
         ------

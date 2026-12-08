@@ -92,10 +92,6 @@ class Spangler(PrynglesCommon):
     ----------
     nspangles : int
         Total number of spangles in the spangler.
-    data : pandas.DataFrame
-        DataFrame containing detailed information about each spangle, including positions,
-        orientations, and states across reference systems. See :data:`pryngles.consts.SPANGLER_COLUMNS`
-        for column descriptions.
     name : str or list of str
         Name(s) of the body (or bodies, if joined) associated with the spangles.
     shape : str
@@ -301,7 +297,9 @@ class Spangler(PrynglesCommon):
     @property
     def data(self):
         """
-        The spangle data as a pandas DataFrame.
+        The spangle data as a pandas DataFrame, with detailed information about each spangle
+        (positions, orientations, and states across reference systems). See
+        :data:`pryngles.consts.SPANGLER_COLUMNS` for column descriptions.
 
         The data is stored as one numpy array per column; every access builds a new
         DataFrame. Modifying the returned DataFrame does not change the spangler: write
