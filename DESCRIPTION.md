@@ -249,9 +249,9 @@ planet = system.add(
   m=M_planet / system.um,
   radius=R_planet / system.ul,
   a=a_abs,
-  inc=pr.DEG * (90 - inc),
+  inc=pr.Consts.deg * (90 - inc),
   e=ecc,
-  omega=pr.DEG * omega,
+  omega=pr.Consts.deg * omega,
 )
 
 ring = system.add(
@@ -259,7 +259,7 @@ ring = system.add(
   parent=planet,
   fi=R_in,
   fe=R_out,
-  i=pr.DEG * ring_inc,
+  i=pr.Consts.deg * ring_inc,
   taur=ring_tau,
 )
 ```
