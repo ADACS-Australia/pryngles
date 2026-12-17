@@ -162,3 +162,15 @@ def test_animate_rebound_returns_animation():
     anim = pr.Plot.animate_rebound(sim, traces=False, nsnap=5, axis=True, ms=1)
     assert isinstance(anim, matplotlib.animation.ArtistAnimation)
     plt.close("all")
+
+
+@pytest.mark.parametrize("coords", ["ecl", "equ", "obs"])
+def test_plot3d(coords):
+    """Spangler.plot3d runs on a spangled system in each coordinate frame."""
+    sys = pr.System()
+    S = sys.add("Star", name="Star", nspangles=100, m=9, radius=1)
+    sys.add("Planet", parent=S, name="Planet", nspangles=100, radius=0.2, a=2)
+    sys.initialize_simulation()
+    sys.spangle_system()
+    sys.sg.plot3d(coords=coords)
+    plt.close("all")
