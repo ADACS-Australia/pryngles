@@ -918,6 +918,7 @@ class Spangler(PrynglesCommon):
 
         scoords = coords
         coords = [f"x_{scoords}", f"y_{scoords}", f"z_{scoords}"]
+        ns = table[SPANGLER_VEC_GROUPS[f"ns_{scoords}"]].to_numpy()
 
         # Center
         cond = table.name == center_at
@@ -995,7 +996,7 @@ class Spangler(PrynglesCommon):
 
             center = [table[coords[0]][i] - x_cen, table[coords[1]][i] - y_cen, table[coords[2]][i] - z_cen]
             radius = table.dsp[i] / 2
-            zDir = table[f"ns_{scoords}"][i]
+            zDir = ns[i]
 
             # verbose(VERB_DEEP,i,center,radius,zDir)
             Plot.circle3d(ax, center=center, radius=radius, zDir=zDir, color=color, alpha=alpha, lw=0)
