@@ -1514,6 +1514,9 @@ class System(PrynglesCommon):
             # Geometrical Parameters
             # ----------------------------------------------------
             azim_diff = body.sg._get_cols("azim_obs_luz", cond_full).astype(np.float64)
+            if body.kind == "Ring":
+                # The ring Fourier tables use the opposite azimuth orientation (legacy phidiffrs)
+                azim_diff = -azim_diff
             betas_angle = body.sg._get_cols("beta_loc", cond_full).astype(np.float64)
             cos_obs_abs = abs(body.sg._get_cols("cos_obs", cond_full).astype(np.float64))
             cos_luz_abs = abs(body.sg._get_cols("cos_luz", cond_full).astype(np.float64))
@@ -1629,7 +1632,7 @@ class System(PrynglesCommon):
 
         if observer is not None:
             lambda_ecl, beta_ecl = observer
-            n_obs = science.direction(lambda_ecl, beta_ecl)
+            n_obs = science.direction(lambda_ecl * Consts.rad, beta_ecl * Consts.rad)
             self.update_perspective(n_obs=n_obs)
 
         effects_registry = {
